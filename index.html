@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Green World — Living Landscapes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --green: #3FA34D;
+      --green-light: #d4edda;
+      --green-dark: #2d7a38;
+      --cream: #f9f7f2;
+      --warm-white: #fdfcf8;
+      --stone: #c9c4b8;
+      --text: #1a1a18;
+      --text-muted: #6b6b5f;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'Cormorant Garamond', serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--cream);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      line-height: 1.7;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    img { display: block; width: 100%; object-fit: cover; }
+    a { text-decoration: none; color: inherit; }
+
+    /* CURSOR */
+    .cursor {
+      position: fixed; width: 36px; height: 36px;
+      border: 1.5px solid var(--green); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transition: transform 0.15s ease, opacity 0.3s ease, background 0.3s ease;
+      transform: translate(-50%, -50%); mix-blend-mode: multiply;
+    }
+    .cursor-dot {
+      position: fixed; width: 6px; height: 6px;
+      background: var(--green); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+
+    /* NAV */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 60px; transition: all 0.4s ease;
+    }
+    .nav-logo {
+      font-family: var(--font-display); font-size: 20px; font-weight: 800;
+      letter-spacing: -0.02em; color: var(--text); display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; background: var(--green);
+      border-radius: 50% 50% 50% 10%; display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-icon svg { width: 18px; height: 18px; }
+    .nav-links { display: flex; gap: 36px; align-items: center; }
+    .nav-links a {
+      font-family: var(--font-display); font-size: 12px; font-weight: 400;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--green); }
+    .nav-cta {
+      background: var(--text) !important; color: var(--cream) !important;
+      padding: 10px 22px !important; border-radius: 100px; font-size: 11px !important;
+      transition: background 0.3s !important;
+    }
+    .nav-cta:hover { background: var(--green) !important; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* BUTTONS */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-family: var(--font-display); font-size: 13px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--green); color: white; padding: 16px 32px;
+      border-radius: 100px; transition: background 0.3s, transform 0.3s;
+    }
+    .btn-primary svg { width: 18px; height: 18px; transition: transform 0.3s; }
+    .btn-primary:hover { background: var(--green-dark); transform: translateY(-2px); }
+    .btn-primary:hover svg { transform: translateX(4px); }
+    .btn-large { padding: 22px 48px; font-size: 15px; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; padding: 140px 60px 80px; position: relative; overflow: hidden;
+    }
+    .hero-left { padding-right: 60px; z-index: 2; }
+    .hero-tag {
+      font-family: var(--font-display); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--green);
+      margin-bottom: 32px; display: flex; align-items: center; gap: 12px;
+    }
+    .hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--green); }
+    .hero-title {
+      font-family: var(--font-display); font-size: clamp(52px, 7vw, 96px);
+      font-weight: 800; line-height: 0.9; letter-spacing: -0.04em;
+      margin-bottom: 32px; display: flex; flex-direction: column;
+    }
+    .hero-title .line { display: block; overflow: hidden; }
+    .hero-title .line-indent { padding-left: 80px; }
+    .hero-title .line-accent { color: var(--green); font-style: italic; }
+    .hero-sub {
+      font-size: 20px; color: var(--text-muted); max-width: 360px;
+      margin-bottom: 24px; font-style: italic; line-height: 1.6;
+    }
+    .hero-address {
+      display: flex; align-items: flex-start; gap: 8px;
+      font-family: var(--font-display); font-size: 12px; color: var(--text-muted);
+      letter-spacing: 0.04em; margin-bottom: 40px; line-height: 1.5;
+    }
+    .hero-address svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 2px; color: var(--green); }
+
+    /* COLLAGE */
+    .hero-right { position: relative; height: 600px; z-index: 1; }
+    .collage { position: relative; width: 100%; height: 100%; }
+    .collage-blob {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px; height: 500px; background: var(--green-light);
+      border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; z-index: 0;
+      animation: blobMorph 8s ease-in-out infinite;
+    }
+    @keyframes blobMorph {
+      0%, 100% { border-radius: 60% 40% 70% 30% / 50% 60% 40% 50%; }
+      33%       { border-radius: 40% 60% 30% 70% / 60% 40% 70% 30%; }
+      66%       { border-radius: 70% 30% 50% 50% / 40% 70% 30% 60%; }
+    }
+    .c-img {
+      position: absolute; border-radius: 12px; object-fit: cover;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.12); transition: transform 0.4s ease;
+    }
+    .c-img:hover { transform: scale(1.03) rotate(-1deg); z-index: 10; }
+    .c1 { width: 280px; height: 360px; top: 40px; left: 60px; z-index: 2; border-radius: 140px 140px 12px 12px; }
+    .c2 { width: 220px; height: 260px; top: 160px; right: 20px; z-index: 3; border-radius: 12px; }
+    .c3 { width: 160px; height: 160px; bottom: 40px; left: 140px; z-index: 4; border-radius: 50%; }
+    .collage-stat {
+      position: absolute; bottom: 60px; right: 40px;
+      background: white; border-radius: 16px; padding: 20px 28px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.08); z-index: 5;
+    }
+    .stat-num { display: block; font-family: var(--font-display); font-size: 36px; font-weight: 800; color: var(--green); line-height: 1; }
+    .stat-label { font-family: var(--font-body); font-size: 13px; color: var(--text-muted); font-style: italic; }
+    .hero-scroll-hint {
+      position: absolute; bottom: 40px; left: 60px;
+      display: flex; align-items: center; gap: 16px;
+      font-family: var(--font-display); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase; color: var(--stone);
+    }
+    .scroll-line { width: 60px; height: 1px; background: var(--stone); animation: scrollLine 2s ease-in-out infinite; }
+    @keyframes scrollLine {
+      0%   { transform: scaleX(0); transform-origin: left; }
+      50%  { transform: scaleX(1); transform-origin: left; }
+      51%  { transform: scaleX(1); transform-origin: right; }
+      100% { transform: scaleX(0); transform-origin: right; }
+    }
+
+    /* STORY */
+    .story { padding: 140px 0; background: var(--warm-white); }
+    .story-step {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 80vh; align-items: center;
+      opacity: 0; transform: translateY(60px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+    .story-step.visible { opacity: 1; transform: translateY(0); }
+    .story-step:nth-child(even) { direction: rtl; }
+    .story-step:nth-child(even) > * { direction: ltr; }
+    .story-visual { position: relative; height: 100%; min-height: 500px; overflow: hidden; }
+    .story-visual img { height: 100%; object-fit: cover; transition: transform 6s ease; transform: scale(1.05); }
+    .story-step.visible .story-visual img { transform: scale(1); }
+    .story-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(63,163,77,0.15), transparent); }
+    .story-text { padding: 80px; }
+    .story-num { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--green); display: block; margin-bottom: 24px; }
+    .story-heading { font-family: var(--font-body); font-size: clamp(40px, 5vw, 64px); font-weight: 300; line-height: 1.1; margin-bottom: 24px; }
+    .story-heading em { font-style: italic; color: var(--green); font-weight: 600; }
+    .story-text p { color: var(--text-muted); font-size: 19px; max-width: 360px; line-height: 1.7; }
+
+    /* SERVICES */
+    .services { padding: 140px 60px; position: relative; overflow: hidden; }
+    .services::before {
+      content: 'grow';
+      position: absolute; top: 60px; right: -20px;
+      font-family: var(--font-display); font-size: 200px; font-weight: 800;
+      color: transparent; -webkit-text-stroke: 1px var(--stone);
+      opacity: 0.2; pointer-events: none; text-transform: uppercase;
+    }
+    .services-header { margin-bottom: 80px; }
+    .services-header h2 { font-family: var(--font-body); font-size: clamp(48px, 6vw, 80px); font-weight: 300; line-height: 1.1; }
+    .services-header h2 em { font-style: italic; color: var(--green); font-weight: 600; }
+
+    /* Services: horizontal scroll strip */
+    .services-strip {
+      display: flex; gap: 24px; overflow-x: auto; padding-bottom: 24px;
+      scrollbar-width: thin; scrollbar-color: var(--green-light) transparent;
+    }
+    .services-strip::-webkit-scrollbar { height: 4px; }
+    .services-strip::-webkit-scrollbar-track { background: transparent; }
+    .services-strip::-webkit-scrollbar-thumb { background: var(--green-light); border-radius: 4px; }
+
+    .service-card {
+      flex: 0 0 300px; background: white; border-radius: 24px;
+      overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .service-card:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,0,0,0.1); }
+    .service-img { height: 200px; overflow: hidden; }
+    .service-img img { height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .service-card:hover .service-img img { transform: scale(1.06); }
+    .service-body { padding: 28px; }
+    .service-tag {
+      font-family: var(--font-display); font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--green); margin-bottom: 10px; display: block;
+    }
+    .service-card h3 { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .service-card p { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 18px; }
+    .service-link { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--green); transition: letter-spacing 0.3s; }
+    .service-link:hover { letter-spacing: 0.14em; }
+
+    /* PORTFOLIO */
+    .portfolio { padding: 140px 60px; background: var(--warm-white); }
+    .portfolio-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 60px; }
+    .section-tag { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+    .view-all { font-family: var(--font-body); font-size: 17px; font-style: italic; color: var(--green); transition: letter-spacing 0.3s; }
+    .view-all:hover { letter-spacing: 0.05em; }
+    .masonry { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 80px; gap: 16px; }
+    .masonry-item { position: relative; overflow: hidden; border-radius: 16px; cursor: pointer; }
+    .masonry-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+    .masonry-item:hover img { transform: scale(1.06); }
+    .masonry-info {
+      position: absolute; bottom: 0; left: 0; right: 0; padding: 24px;
+      background: linear-gradient(transparent, rgba(10,10,8,0.7));
+      color: white; transform: translateY(8px); opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .masonry-item:hover .masonry-info { opacity: 1; transform: translateY(0); }
+    .masonry-info span { font-family: var(--font-display); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; }
+    .masonry-info h4 { font-family: var(--font-body); font-size: 20px; font-weight: 600; margin-top: 4px; }
+    .mi1 { grid-column: 1 / 6; grid-row: 1 / 7; }
+    .mi2 { grid-column: 6 / 9; grid-row: 1 / 5; }
+    .mi3 { grid-column: 9 / 13; grid-row: 1 / 6; }
+    .mi4 { grid-column: 6 / 10; grid-row: 5 / 9; }
+    .mi5 { grid-column: 10 / 13; grid-row: 6 / 9; }
+
+    /* CTA */
+    .cta { padding: 160px 60px; position: relative; overflow: hidden; text-align: center; }
+    .cta-blob {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px; height: 700px;
+      background: radial-gradient(ellipse, rgba(63,163,77,0.12) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .cta-pre { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; color: var(--green); margin-bottom: 32px; }
+    .cta-title { font-family: var(--font-body); font-size: clamp(56px, 8vw, 120px); font-weight: 300; line-height: 0.95; margin-bottom: 60px; }
+    .cta-title em { font-style: italic; color: var(--green); font-weight: 600; }
+
+    /* FOOTER */
+    .footer { padding: 60px 60px 40px; border-top: 1px solid rgba(0,0,0,0.08); background: var(--warm-white); }
+    .footer-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 60px; margin-bottom: 48px; }
+    .footer-brand { font-family: var(--font-display); font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    .footer-tagline { font-family: var(--font-body); font-style: italic; color: var(--text-muted); font-size: 16px; margin-bottom: 20px; }
+    .footer-addr { font-family: var(--font-display); font-size: 12px; color: var(--text-muted); line-height: 1.8; letter-spacing: 0.03em; }
+    .footer-addr strong { color: var(--green); display: block; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+    .footer-col-title { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 20px; }
+    .footer-col a { display: block; font-family: var(--font-display); font-size: 13px; color: var(--text-muted); margin-bottom: 12px; transition: color 0.3s; letter-spacing: 0.04em; }
+    .footer-col a:hover { color: var(--green); }
+    .footer-social { display: flex; gap: 16px; margin-top: 8px; }
+    .footer-social a { font-family: var(--font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); transition: color 0.3s; }
+    .footer-social a:hover { color: var(--green); }
+    .footer-bottom { display: flex; justify-content: space-between; padding-top: 24px; border-top: 1px solid rgba(0,0,0,0.06); font-size: 12px; color: var(--stone); font-family: var(--font-display); letter-spacing: 0.04em; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1100px) {
+      .footer-top { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .nav { padding: 20px 30px; }
+      .nav-links { gap: 20px; }
+      .hero { grid-template-columns: 1fr; padding: 120px 30px 80px; }
+      .hero-left { padding-right: 0; margin-bottom: 60px; }
+      .hero-right { height: 400px; }
+      .c1 { width: 200px; height: 260px; top: 20px; left: 20px; }
+      .c2 { width: 160px; height: 200px; right: 10px; top: 100px; }
+      .c3 { width: 120px; height: 120px; bottom: 20px; left: 80px; }
+      .collage-blob { width: 350px; height: 350px; }
+      .story-step { grid-template-columns: 1fr; }
+      .story-step:nth-child(even) { direction: ltr; }
+      .story-visual { min-height: 300px; }
+      .story-text { padding: 40px 30px; }
+      .services { padding: 80px 30px; }
+      .portfolio { padding: 80px 30px; }
+      .masonry { grid-template-columns: 1fr 1fr; grid-auto-rows: 200px; }
+      .mi1 { grid-column: 1 / 2; grid-row: 1 / 3; }
+      .mi2 { grid-column: 2 / 3; grid-row: 1 / 2; }
+      .mi3 { grid-column: 2 / 3; grid-row: 2 / 3; }
+      .mi4 { grid-column: 1 / 2; grid-row: 3 / 4; }
+      .mi5 { grid-column: 2 / 3; grid-row: 3 / 4; }
+      .cta { padding: 100px 30px; }
+      .footer { padding: 40px 30px 24px; }
+      .footer-top { grid-template-columns: 1fr; gap: 36px; }
+      .footer-bottom { flex-direction: column; gap: 12px; }
+      .cursor, .cursor-dot { display: none; }
+      body { cursor: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M12 2 Q18 8 12 14 Q6 20 12 22"/>
+          <path d="M5 10 Q10 6 12 14 Q14 22 20 18"/>
+        </svg>
+      </div>
+      Green World
+    </div>
+    <div class="nav-links">
+      <a href="#">Services</a>
+      <a href="#">Projects</a>
+      <a href="#">About</a>
+      <a href="#" class="nav-cta">Get in Touch</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-tag reveal">Landscape Experts — Hyderabad</div>
+      <h1 class="hero-title">
+        <span class="line reveal" data-delay="0">We</span>
+        <span class="line line-indent reveal" data-delay="100">Shape</span>
+        <span class="line reveal" data-delay="200">Living</span>
+        <span class="line line-accent reveal" data-delay="300">Worlds.</span>
+      </h1>
+      <p class="hero-sub reveal" data-delay="400">From barren land to thriving ecosystems — crafted with passion, built to last.</p>
+      <div class="hero-address reveal" data-delay="450">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+        E Block, Nizampet, Hyderabad, Telangana 500085
+      </div>
+      <a href="#" class="btn-primary reveal" data-delay="500">
+        <span>Explore our work</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="hero-right">
+      <div class="collage">
+        <div class="collage-blob"></div>
+        <img class="c-img c1 reveal" data-delay="200"
+          src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=500&q=80" alt="Landscape"/>
+        <img class="c-img c2 reveal" data-delay="350"
+          src="https://images.unsplash.com/photo-1585320806297-9794b3e4aaae?w=400&q=80" alt="Garden"/>
+        <img class="c-img c3 reveal" data-delay="500"
+          src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=300&q=80" alt="Plants"/>
+        <div class="collage-stat reveal" data-delay="600">
+          <span class="stat-num">14+</span>
+          <span class="stat-label">Years of craft</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="story">
+    <div class="story-track">
+      <div class="story-step">
+        <div class="story-visual">
+          <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=700&q=80" alt="Empty land"/>
+          <div class="story-overlay"></div>
+        </div>
+        <div class="story-text">
+          <span class="story-num">01</span>
+          <h2 class="story-heading">It begins<br/><em>with vision.</em></h2>
+          <p>Every landscape starts with raw potential. We see beauty where others see empty ground.</p>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="story-visual">
+          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=700&q=80" alt="Planning"/>
+          <div class="story-overlay"></div>
+        </div>
+        <div class="story-text">
+          <span class="story-num">02</span>
+          <h2 class="story-heading">Then comes<br/><em>precision.</em></h2>
+          <p>Expert execution, quality plants, durable structures — built to thrive in Hyderabad's climate.</p>
+        </div>
+      </div>
+      <div class="story-step">
+        <div class="story-visual">
+          <img src="https://images.unsplash.com/photo-1586771107445-d3ca888129ff?w=700&q=80" alt="Growing"/>
+          <div class="story-overlay"></div>
+        </div>
+        <div class="story-text">
+          <span class="story-num">03</span>
+          <h2 class="story-heading">Nature<br/><em>flourishes.</em></h2>
+          <p>Ongoing care and maintenance keeps your green space alive, vibrant, and growing season after season.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services">
+    <div class="services-header reveal">
+      <h2>What we<br/><em>create</em></h2>
+    </div>
+    <div class="services-strip">
+
+      <div class="service-card reveal" data-delay="0">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1574236170878-536551efa9db?w=500&q=80" alt="Landscape Development"/>
+        </div>
+        <div class="service-body">
+          <span class="service-tag">01 — Development</span>
+          <h3>Landscape Development</h3>
+          <p>Complete land transformation from bare ground to lush, designed outdoor spaces tailored to your vision.</p>
+          <a href="#" class="service-link">Explore →</a>
+        </div>
+      </div>
+
+      <div class="service-card reveal" data-delay="80">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&q=80" alt="Landscape Execution"/>
+        </div>
+        <div class="service-body">
+          <span class="service-tag">02 — Execution</span>
+          <h3>Landscape Execution</h3>
+          <p>Precise on-ground implementation of landscape designs — civil works, irrigation, hardscaping and planting.</p>
+          <a href="#" class="service-link">Explore →</a>
+        </div>
+      </div>
+
+      <div class="service-card reveal" data-delay="160">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=500&q=80" alt="AMC Maintenance"/>
+        </div>
+        <div class="service-body">
+          <span class="service-tag">03 — Maintenance</span>
+          <h3>AMC Maintenance</h3>
+          <p>Annual Maintenance Contracts for regular upkeep — pruning, fertilising, pest control and seasonal care.</p>
+          <a href="#" class="service-link">Explore →</a>
+        </div>
+      </div>
+
+      <div class="service-card reveal" data-delay="240">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1545241047-6083a3684587?w=500&q=80" alt="Exotic Gardens"/>
+        </div>
+        <div class="service-body">
+          <span class="service-tag">04 — Exotic</span>
+          <h3>Exotic Gardens</h3>
+          <p>Rare tropical and exotic plant collections curated into breathtaking garden experiences unlike anything else.</p>
+          <a href="#" class="service-link">Explore →</a>
+        </div>
+      </div>
+
+      <div class="service-card reveal" data-delay="320">
+        <div class="service-img">
+          <img src="https://images.unsplash.com/photo-1530587191325-3db32d826c18?w=500&q=80" alt="Soft Landscaping"/>
+        </div>
+        <div class="service-body">
+          <span class="service-tag">05 — Soft Scaping</span>
+          <h3>Soft Landscaping</h3>
+          <p>Lawn installation, flowering beds, hedges, topiaries and turf — the living, breathing layer of any landscape.</p>
+          <a href="#" class="service-link">Explore →</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section class="portfolio">
+    <div class="portfolio-header reveal">
+      <span class="section-tag">Selected Projects</span>
+      <a href="#" class="view-all">View all projects →</a>
+    </div>
+    <div class="masonry">
+      <div class="masonry-item mi1 reveal" data-delay="0">
+        <img src="https://images.unsplash.com/photo-1562516155-e0c1ee44059b?w=600&q=80" alt="Project 1"/>
+        <div class="masonry-info"><span>Villa Garden — Jubilee Hills</span><h4>The Terrace Garden</h4></div>
+      </div>
+      <div class="masonry-item mi2 reveal" data-delay="100">
+        <img src="https://images.unsplash.com/photo-1571086939949-61a76e6e9674?w=600&q=80" alt="Project 2"/>
+        <div class="masonry-info"><span>Corporate Campus — HITEC City</span><h4>Green Canopy</h4></div>
+      </div>
+      <div class="masonry-item mi3 reveal" data-delay="150">
+        <img src="https://images.unsplash.com/photo-1599629954294-14df9ec8dfe8?w=600&q=80" alt="Project 3"/>
+        <div class="masonry-info"><span>Rooftop — Banjara Hills</span><h4>Sky Garden</h4></div>
+      </div>
+      <div class="masonry-item mi4 reveal" data-delay="200">
+        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Project 4"/>
+        <div class="masonry-info"><span>Resort — Shamirpet</span><h4>Exotic Retreat</h4></div>
+      </div>
+      <div class="masonry-item mi5 reveal" data-delay="250">
+        <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600&q=80" alt="Project 5"/>
+        <div class="masonry-info"><span>Meadow — Nizampet</span><h4>The Wild Lawn</h4></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="cta-blob"></div>
+    <div class="cta-content reveal">
+      <p class="cta-pre">Ready to transform your space?</p>
+      <h2 class="cta-title">
+        Let's grow<br/>
+        <em>something</em><br/>
+        extraordinary.
+      </h2>
+      <a href="#" class="btn-primary btn-large">
+        <span>Start a project</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-top">
+      <div>
+        <div class="footer-brand">Green World</div>
+        <p class="footer-tagline">Shaping living landscapes since 2010.</p>
+        <div class="footer-addr">
+          <strong>Our Location</strong>
+          E Block, Nizampet,<br/>
+          Hyderabad, Telangana 500085
+        </div>
+        <div class="footer-social" style="margin-top:20px;">
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+          <a href="#">YouTube</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Services</p>
+        <a href="#">Landscape Development</a>
+        <a href="#">Landscape Execution</a>
+        <a href="#">AMC Maintenance</a>
+        <a href="#">Exotic Gardens</a>
+        <a href="#">Soft Landscaping</a>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Contact</p>
+        <a href="tel:+919000000000">+91 90000 00000</a>
+        <a href="mailto:info@greenworld.in">info@greenworld.in</a>
+        <a href="#">Request a Quote</a>
+        <a href="#">Our Projects</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Green World Landscapes. All rights reserved.</span>
+      <span>Nizampet, Hyderabad 🌿</span>
+    </div>
+  </footer>
+
+  <script>
+    /* CURSOR */
+    const cursor = document.getElementById('cursor');
+    const cursorDot = document.getElementById('cursorDot');
+    let mouseX = 0, mouseY = 0, curX = 0, curY = 0;
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursorDot.style.left = mouseX + 'px'; cursorDot.style.top = mouseY + 'px';
+    });
+    (function ani() {
+      curX += (mouseX - curX) * 0.12; curY += (mouseY - curY) * 0.12;
+      cursor.style.left = curX + 'px'; cursor.style.top = curY + 'px';
+      requestAnimationFrame(ani);
+    })();
+    document.querySelectorAll('a, .service-card, .masonry-item, .c-img').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2)'; cursor.style.background = 'rgba(63,163,77,0.1)'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.background = 'transparent'; });
+    });
+
+    /* SCROLL REVEAL */
+    const ro = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), parseInt(e.target.dataset.delay || 0));
+          ro.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+    /* STORY STEPS */
+    const so = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); so.unobserve(e.target); } });
+    }, { threshold: 0.2 });
+    document.querySelectorAll('.story-step').forEach(s => so.observe(s));
+
+    /* PARALLAX */
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const sy = window.scrollY;
+          const c1 = document.querySelector('.c1'), c2 = document.querySelector('.c2'), c3 = document.querySelector('.c3'), blob = document.querySelector('.collage-blob');
+          if (c1) c1.style.transform = `translateY(${sy * 0.08}px)`;
+          if (c2) c2.style.transform = `translateY(${sy * -0.05}px)`;
+          if (c3) c3.style.transform = `translateY(${sy * 0.12}px)`;
+          if (blob) blob.style.transform = `translate(-50%, calc(-50% + ${sy * 0.04}px))`;
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    /* NAV SCROLL */
+    const nav = document.querySelector('.nav');
+    window.addEventListener('scroll', () => {
+      nav.style.cssText = window.scrollY > 80
+        ? 'background:rgba(249,247,242,0.94);backdrop-filter:blur(16px);box-shadow:0 2px 30px rgba(0,0,0,0.06);padding:16px 60px;'
+        : 'background:transparent;padding:24px 60px;';
+    });
+
+    /* CARD TILT */
+    document.querySelectorAll('.service-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const x = ((e.clientX - r.left) / r.width  - 0.5) * 8;
+        const y = ((e.clientY - r.top)  / r.height - 0.5) * -8;
+        card.style.transform = `perspective(600px) rotateX(${y}deg) rotateY(${x}deg) translateY(-8px)`;
+      });
+      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    });
+
+    /* MASONRY MAGNETIC */
+    document.querySelectorAll('.masonry-item').forEach(item => {
+      item.addEventListener('mousemove', e => {
+        const r = item.getBoundingClientRect();
+        const x = (e.clientX - r.left - r.width  / 2) * 0.04;
+        const y = (e.clientY - r.top  - r.height / 2) * 0.04;
+        item.style.transform = `translate(${x}px,${y}px) scale(1.01)`;
+      });
+      item.addEventListener('mouseleave', () => { item.style.transform = ''; });
+    });
+
+    /* HERO LOAD */
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.hero-title .line').forEach((line, i) => {
+        setTimeout(() => { line.style.opacity = '1'; line.style.transform = 'translateY(0)'; }, 200 + i * 120);
+      });
+    });
+  </script>
+</body>
+</html>
